@@ -719,6 +719,33 @@
   .card .btn-cart:disabled{background:#272b31;border-color:#3a3f47;color:#f2f3f5}
   .modal .wa-btn.is-disabled{background:#3a3f47;color:#f2f3f5 !important}
 </style>
+<style id="tiktoks-section">
+  /* ===== Nuestros TikToks — 3 videos al azar en tarjetas verticales compactas ===== */
+  .tiktoks{padding:18px 0 2px}
+  .tt-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .tt-head h2{font-weight:700;letter-spacing:-.01em;font-size:clamp(22px,3vw,28px);margin:0;color:#f2f3f5}
+  .tt-profile{font-weight:800;font-size:15px;color:var(--gold);text-decoration:none}
+  .tt-profile:hover{text-decoration:underline}
+  .tt-note{color:var(--muted);margin:6px 0 0;font-size:14.5px;max-width:62ch}
+  .tt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,228px));gap:14px;justify-content:center;margin:14px 0 4px}
+  .tt-card{background:#121417;border:1px solid #24282e;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .tt-frame{aspect-ratio:9/16;background:#000}
+  .tt-frame iframe{width:100%;height:100%;border:0;display:block}
+  .tt-cap{padding:9px 12px 11px;font-size:13px;font-weight:600;color:var(--muted);line-height:1.35}
+  .tt-cap a{color:#ccd1d7;font-weight:700;text-decoration:none}
+  .tt-cap a:hover{color:var(--gold);text-decoration:underline}
+  .tt-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .tt-shuffle{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--on-gold);border:1.5px solid var(--gold);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:800;font-size:14.5px;cursor:pointer}
+  .tt-shuffle:hover{background:var(--gold-2);border-color:var(--gold-2)}
+  .tt-more{display:inline-flex;align-items:center;min-height:44px;padding:10px 6px;font-weight:700;font-size:14.5px;color:var(--gold);text-decoration:none}
+  .tt-more:hover{text-decoration:underline}
+  @media (max-width:560px){
+    .tiktoks{padding-top:14px}
+    .tt-grid{gap:9px}
+    .tt-cap{font-size:11.5px;padding:7px 9px 9px}
+    .tt-note{font-size:13.5px}
+  }
+</style>
 </head>
 <body>
 
@@ -819,6 +846,21 @@
       <span><b>Lun–Dom · 7:00–22:00</b><span>Horario de atención</span></span>
     </div>
   </div>
+</div>
+
+<div class="wrap">
+  <section class="tiktoks" aria-labelledby="h-tiktoks">
+    <div class="tt-head">
+      <h2 id="h-tiktoks">Nuestros TikToks</h2>
+      <a class="tt-profile" href="https://www.tiktok.com/@olfacta_" target="_blank" rel="noopener">@olfacta_</a>
+    </div>
+    <p class="tt-note">¡Conócenos un poco más! Perfumería 100% original al mejor precio de todo México, con miles de ventas que nos respaldan. Lujo accesible para ti. Se reproducen en bucle y sin sonido; toca un video para escucharlo.</p>
+    <div class="tt-grid" id="ttGrid"></div>
+    <div class="tt-actions">
+      <button type="button" class="tt-shuffle" id="ttShuffle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>Ver otros videos</button>
+      <a class="tt-more" href="https://www.tiktok.com/@olfacta_" target="_blank" rel="noopener">Ver todos en TikTok</a>
+    </div>
+  </section>
 </div>
 
 <div class="wrap">
@@ -1563,6 +1605,68 @@ if (h === 'perfumes' || h === 'cremas' || h === 'decants') setTab(h);
   window.addEventListener('scroll', function(){
     if (header && !header.classList.contains('is-compact')) closeMenu();
   }, { passive: true });
+})();
+</script>
+<script>
+/* ===== Nuestros TikToks: 3 videos al azar de los favoritos de @olfacta_ ===== */
+(function(){
+  var VIDEOS = [
+    { id:'7476979381940849975', t:'Comprando SANTAL 33 en tienda oficial Le Labo CDMX' },
+    { id:'7707392594115923207', t:'Pedido gigante de decants solo perfumes LV' },
+    { id:'7693045560957209874', t:'Decant gigante de un perfume LV de 100ml' },
+    { id:'7698917071937178898', t:'Symphony de LV' },
+    { id:'7697499354155846913', t:"Pedido de decants, L'Immensité de LV" },
+    { id:'7702318933382040840', t:'City of Stars de LV' },
+    { id:'7704924549296442632', t:'' },
+    { id:'7710111728603909394', t:'' },
+    { id:'7683393971908840722', t:'' },
+    { id:'7664467680589630741', t:'' },
+    { id:'7658513120368938261', t:'' }
+  ];
+  var grid = document.getElementById('ttGrid');
+  var btn = document.getElementById('ttShuffle');
+  if (!grid) return;
+  var current = [];
+  function pick(exclude){
+    var pool = VIDEOS.filter(function(v){ return exclude.indexOf(v.id) === -1; });
+    if (pool.length < 3) pool = VIDEOS.slice();
+    for (var i = pool.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    return pool.slice(0, 3);
+  }
+  function render(list){
+    current = list.map(function(v){ return v.id; });
+    grid.innerHTML = '';
+    list.forEach(function(v){
+      var card = document.createElement('article');
+      card.className = 'tt-card';
+      var frame = document.createElement('div');
+      frame.className = 'tt-frame';
+      var ifr = document.createElement('iframe');
+      ifr.src = 'https://www.tiktok.com/embed/v2/' + v.id + '?autoplay=1&muted=1&loop=1&playsinline=1';
+      ifr.title = 'Video de TikTok de @olfacta_' + (v.t ? ': ' + v.t : '');
+      ifr.loading = 'lazy';
+      ifr.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+      ifr.setAttribute('allowfullscreen', '');
+      ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      frame.appendChild(ifr);
+      var cap = document.createElement('div');
+      cap.className = 'tt-cap';
+      var a = document.createElement('a');
+      a.href = 'https://www.tiktok.com/@olfacta_/video/' + v.id;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = v.t ? v.t : 'Ver este video en TikTok';
+      cap.appendChild(a);
+      card.appendChild(frame);
+      card.appendChild(cap);
+      grid.appendChild(card);
+    });
+  }
+  render(pick([]));
+  if (btn) btn.addEventListener('click', function(){ render(pick(current)); });
 })();
 </script>
 </body>
